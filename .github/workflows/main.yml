@@ -24,8 +24,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Run test
-        run: npm test
+      - name: Run Newman test
+        run: npx newman run postman/grade.json
+
 
       - name: Save Newman report
         if: always()
