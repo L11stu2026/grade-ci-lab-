@@ -187,6 +187,23 @@
     },
     {
       "name": "POST 05 Score 100",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"100 is passing\", function () {",
+              "  pm.expect(pm.response.json().passed).to.eql(true);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
