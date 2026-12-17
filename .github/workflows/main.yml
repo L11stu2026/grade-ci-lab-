@@ -24,8 +24,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      -      - name: Start server
+        run: npm start & sleep 6
+
       - name: Run Newman test
         run: npx newman run postman/grade.json
+
 
 
       - name: Save Newman report
