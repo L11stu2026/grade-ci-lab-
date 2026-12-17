@@ -1,44 +1,50 @@
-name: Grade API CI
+name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [master]
   pull_request:
-    branches: [ main ]
+    branches: [master]
 
 jobs:
   api:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '20'
+          cache: npm
 
-      - name: npm ci
+      - name: Install dependencies
         run: npm ci
 
-      - name: npm run build
+      - name: Build
         run: npm run build
 
-      - name: npm test
+      - name: Run tests
         run: npm test
 
       - name: Save Newman report
-        uses: actions/upload-artifact@v4
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: newman-report
-          path: newman-report.xml
+          path: reports/newman.xml
+          if-no-files-found: warn
+
+      - name: Prepare revision
+        run: git rev-parse HEAD > dist/revision.txt
 
       - name: Deliver tested application
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: grade-api-${{ github.sha }}
           path: |
-            grade.js
-            revision.txt
+            dist/grade.cjs
+            dist/revision.txt
